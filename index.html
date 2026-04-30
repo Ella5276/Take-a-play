@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>如果人生是一條路，你現在會怎麼選？｜Take a Snooze</title>
+  <meta name="description" content="Take a Snooze 香氣人格測驗：透過一段故事旅程，找到此刻最適合你的香氣。" />
+  <style>
+    :root {
+      --cream: #f7f0e7;
+      --paper: rgba(255, 252, 246, .84);
+      --text: #40372f;
+      --muted: #8a7b70;
+      --line: rgba(94, 75, 61, .16);
+      --accent-dark: #6f513c;
+      --shadow: 0 30px 90px rgba(76, 51, 34, .18);
+      --radius: 34px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 15%, rgba(255, 222, 194, .62), transparent 30%),
+        radial-gradient(circle at 80% 20%, rgba(214, 204, 190, .72), transparent 28%),
+        radial-gradient(circle at 50% 100%, rgba(224, 205, 184, .7), transparent 36%),
+        var(--cream);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .16;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='4' type='fractalNoise' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23noise)' opacity='.35'/%3E%3C/svg%3E");
+    }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.35);
+      filter: blur(22px);
+      animation: drift 15s ease-in-out infinite;
+    }
+
+    .orb:nth-child(1) { left: -90px; top: 20%; }
+    .orb:nth-child(2) { right: -110px; top: 45%; animation-delay: -5s; }
+    .orb:nth-child(3) { left: 45%; bottom: -140px; animation-delay: -9s; }
+
+    @keyframes drift {
+      0%, 100% { transform: translate3d(0,0,0) scale(1); opacity: .32; }
+      50% { transform: translate3d(20px,-34px,0) scale(1.08); opacity: .48; }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, calc(100% - 28px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 34px 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .stage {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(320px, .94fr) minmax(360px, 1.06fr);
+      min-height: min(760px, calc(100vh - 68px));
+      background: var(--paper);
+      border: 1px solid rgba(255,255,255,.72);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      animation: appear .45s ease both;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .visual {
+      position: relative;
+      min-height: 420px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 35%),
+        linear-gradient(135deg, #cec0b3, #9f9489);
+    }
+
+    .visual::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(120deg, rgba(255,250,242,.22), transparent 45%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 8px);
+      mix-blend-mode: screen;
+    }
+
+    .visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(31,24,20,.04), rgba(31,24,20,.36)),
+        radial-gradient(circle at 38% 28%, rgba(255,255,255,.08) 0, rgba(255,255,255,.22) 36%, rgba(70,47,34,.34) 100%);
+      z-index: 2;
+    }
+
+    .scene-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.04);
+      filter: saturate(.58) contrast(.9) sepia(.18) brightness(.96);
+      animation: slowZoom 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes slowZoom {
+      from { transform: scale(1.04) translateX(0); }
+      to { transform: scale(1.13) translateX(-12px); }
+    }
+
+    .visual-caption {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      bottom: 28px;
+      z-index: 3;
+      color: #fffaf5;
+      text-shadow: 0 2px 22px rgba(0,0,0,.36);
+    }
+
+    .caption-kicker {
+      font-size: 12px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      opacity: .78;
+      margin-bottom: 10px;
+    }
+
+    .caption-text {
+      font-family: "Songti TC", "Noto Serif TC", serif;
+      font-size: clamp(24px, 3vw, 38px);
+      line-height: 1.36;
+      font-weight: 500;
+    }
+
+    .content {
+      position: relative;
+      padding: clamp(28px, 5vw, 58px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-height: min(760px, calc(100vh - 68px));
+      overflow-y: auto;
+    }
+
+    .content::before {
+      content: "";
+      position: absolute;
+      inset: 22px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      pointer-events: none;
+    }
+
+    .inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand {
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    h1, h2, p { margin-top: 0; }
+
+    h1 {
+      font-family: "Songti TC", "Noto Serif TC", serif;
+      font-size: clamp(34px, 5vw, 60px);
+      line-height: 1.2;
+      letter-spacing: .03em;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      font-family: "Songti TC", "Noto Serif TC", serif;
+      font-size: clamp(27px, 4vw, 42px);
+      line-height: 1.34;
+      letter-spacing: .02em;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 2.05;
+      margin-bottom: 34px;
+    }
+
+    .story {
+      color: #6f6258;
+      font-size: 15px;
+      line-height: 1.95;
+      padding: 18px 20px;
+      background: rgba(255,255,255,.42);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      margin-bottom: 24px;
+    }
+
+    .btn, .option {
+      appearance: none;
+      font: inherit;
+      border: 0;
+      cursor: pointer;
+      transition: transform .22s ease, background .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: fit-content;
+      border-radius: 999px;
+      padding: 15px 28px;
+      background: var(--accent-dark);
+      color: white;
+      text-decoration: none;
+      letter-spacing: .08em;
+      box-shadow: 0 14px 32px rgba(111,81,60,.2);
+    }
+
+    .btn:hover, .option:hover { transform: translateY(-2px); }
+
+    .btn.secondary {
+      background: rgba(111,81,60,.08);
+      color: var(--accent-dark);
+      box-shadow: none;
+    }
+
+    .progress { margin-bottom: 28px; }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: .06em;
+      margin-bottom: 10px;
+    }
+
+    .bar {
+      height: 7px;
+      background: rgba(111,81,60,.11);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #c7a481, #785941);
+      transition: width .36s ease;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 18px;
+      background: rgba(255,255,255,.48);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    .option span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: .08em;
+      margin-bottom: 2px;
+    }
+
+    .mini-controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .result-badge {
+      display: inline-flex;
+      width: fit-content;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(111,81,60,.08);
+      color: var(--accent-dark);
+      letter-spacing: .08em;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .result-note, .oil-guide {
+      background: rgba(255,255,255,.46);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      color: var(--muted);
+      line-height: 1.9;
+      margin-top: 18px;
+    }
+
+    .result-note strong, .oil-guide strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .oil-guide {
+      margin-top: 24px;
+    }
+
+    .oil-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .oil-item {
+      padding: 13px 14px;
+      border: 1px solid rgba(94, 75, 61, .12);
+      border-radius: 16px;
+      background: rgba(255,255,255,.38);
+      color: #74675e;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .oil-item b {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .disclaimer {
+      font-size: 12px;
+      color: #9b8c82;
+      line-height: 1.8;
+      margin-top: 14px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .fade { animation: fade .34s ease both; }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 860px) {
+      .app { padding: 18px 0; }
+      .stage {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .visual { min-height: 320px; }
+      .content { padding: 30px 22px; max-height: none; overflow: visible; }
+      .content::before { inset: 10px; border-radius: 24px; }
+      .btn { width: 100%; }
+      .mini-controls .btn { width: auto; }
+    }
+
+    @media (max-width: 520px) {
+      .app { width: min(100% - 18px, 1120px); }
+      .visual { min-height: 260px; }
+      .visual-caption { left: 20px; right: 20px; bottom: 20px; }
+      .caption-text { font-size: 24px; }
+      .lead { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+  </div>
+
+  <main class="app" id="app"></main>
+
+  <script>
+    const productUrl = "https://takeasnooze.qdm.tw/metime-ESSENTIALOIL";
+
+    const startScene = {
+      image: "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=1400&q=82&sat=-45",
+      kicker: "A quiet story begins",
+      caption: "有些路，是從停下來開始的。"
+    };
+
+    const questions = [
+      {
+        scene: {
+          image: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1400&q=82&sat=-55",
+          kicker: "Chapter 01",
+          caption: "光落下來，時間終於變慢。"
+        },
+        story: "某天早晨，你醒來後發現行事曆空了。沒有會議、沒有訊息、沒有任何人需要你立刻回覆。世界突然安靜下來。",
+        q: "你第一個想做的是？",
+        options: [
+          ["把手機關掉，待在家什麼都不做", "soothe"],
+          ["去按摩、泡澡、讓身體放鬆", "release"],
+          ["去一個沒去過的地方", "refresh"],
+          ["找一個安靜角落待到晚上", "unwind"]
+        ]
+      },
+      {
+        scene: {
+          image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=82&sat=-55",
+          kicker: "Chapter 02",
+          caption: "霧沒有聲音，卻知道重量。"
+        },
+        story: "夜晚回到房間，你把包包放下，燈還沒開，整個人先坐在床邊。你忽然意識到，自己好像被某種看不見的東西困住。",
+        q: "最近的你，最常被什麼困住？",
+        options: [
+          ["永遠做不完的責任感", "soothe"],
+          ["身體總覺得累，肩頸很緊", "release"],
+          ["對未來有點模糊", "refresh"],
+          ["晚上總停不下來思考", "unwind"]
+        ]
+      },
+      {
+        scene: {
+          image: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1400&q=82&sat=-50",
+          kicker: "Chapter 03",
+          caption: "前方不是答案，是一口新的空氣。"
+        },
+        story: "你夢見自己走在一條很長的路上。四周沒有聲音，只有風從遠方吹來。你不知道終點在哪，但你知道前方會出現一個地方。",
+        q: "如果你現在正在走一條路，你希望前方出現的是？",
+        options: [
+          ["一段柔軟的光與安靜", "soothe"],
+          ["溫熱的水氣與森林", "release"],
+          ["一座陌生城市", "refresh"],
+          ["一盞深夜還亮著的燈", "unwind"]
+        ]
+      },
+      {
+        scene: {
+          image: "https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=1400&q=82&sat=-55",
+          kicker: "Chapter 04",
+          caption: "雨停以後，城市像一封沒寄出的信。"
+        },
+        story: "某個深夜，你站在空蕩的街上。雨剛停，遠方的光被霧氣暈開。你沒有真的想逃走，只是突然很想從某種狀態裡離開一下。",
+        q: "你最想逃離的是？",
+        options: [
+          ["永遠撐住的自己", "soothe"],
+          ["被壓力綁住的身體", "release"],
+          ["沒有方向的生活", "refresh"],
+          ["停不下來的大腦", "unwind"]
+        ]
+      },
+      {
+        scene: {
+          image: "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1400&q=82&sat=-50",
+          kicker: "Chapter 05",
+          caption: "柔光裡，連沉默都被溫柔收留。"
+        },
+        story: "如果人生可以暫停一天，你想把所有聲音都調小。你不想解釋，也不想證明，只想暫時不要再被任何期待推著走。",
+        q: "你最希望別人不要再對你說什麼？",
+        options: [
+          ["你很堅強。", "soothe"],
+          ["你看起來沒事。", "release"],
+          ["你應該知道自己要什麼。", "refresh"],
+          ["不要想太多。", "unwind"]
+        ]
+      },
+      {
+        scene: {
+          image: "https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=1400&q=82&sat=-55",
+          kicker: "Chapter 06",
+          caption: "水面替你保存了那些沒說出口的波紋。"
+        },
+        story: "你看著一片緩慢晃動的水面，忽然覺得最近的情緒很難被說清楚，像水氣一樣慢慢覆上來。",
+        q: "你最近最常出現的感覺是？",
+        options: [
+          ["想躺著，什麼都不做", "soothe"],
+          ["覺得全身都累", "release"],
+          ["想重新開始什麼", "refresh"],
+          ["情緒很多但說不出口", "unwind"]
+        ]
+      },
+      {
+        scene: {
+          image: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1400&q=82&sat=-60",
+          kicker: "Chapter 07",
+          caption: "霧裡的森林，像一段慢慢鬆開的呼吸。"
+        },
+        story: "下雨了。雨聲讓城市變得很遠。你突然想把自己安放在某個不需要表現的地方，讓世界先替你安靜一下。",
+        q: "如果今天下雨，你最想在哪裡？",
+        options: [
+          ["被溫柔包住的空間裡", "soothe"],
+          ["水氣與熱度之中", "release"],
+          ["撐傘慢慢走出去", "refresh"],
+          ["聽雨聲發呆", "unwind"]
+        ]
+      },
+      {
+        scene: {
+          image: "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1400&q=82&sat=-60",
+          kicker: "Chapter 08",
+          caption: "窗影把心事切成一格一格的光。"
+        },
+        story: "午後，光線從窗邊斜斜落下。人聲離你很遠，你看著那片光，心裡慢慢浮出一句話。",
+        q: "最近的你，比較像哪一句話？",
+        options: [
+          ["我只是很久沒有休息", "soothe"],
+          ["我的身體比我誠實", "release"],
+          ["我好像需要一點改變", "refresh"],
+          ["我一直沒有真正安靜", "unwind"]
+        ]
+      },
+      {
+        scene: {
+          image: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1400&q=82&sat=-50",
+          kicker: "Chapter 09",
+          caption: "情緒像水，沒有形狀，卻有重量。"
+        },
+        story: "你想像情緒有重量。它可能是一顆石頭、一片霧、一封沒寄出的信，或者某種始終沒有被好好放下的聲音。",
+        q: "如果情緒有重量，你覺得它現在在哪裡？",
+        options: [
+          ["心裡", "soothe"],
+          ["身體裡", "release"],
+          ["腦袋裡", "refresh"],
+          ["夜晚裡", "unwind"]
+        ]
+      },
+      {
+        scene: {
+          image: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=82&sat=-50",
+          kicker: "Chapter 10",
+          caption: "天亮之前，心先替自己點了一盞燈。"
+        },
+        story: "清晨快要來臨時，天空泛起很淡的光。你把手放在胸口，像是在確認自己還在這裡，也像是在等一句真正懂你的回答。",
+        q: "現在的你，最希望被誰理解？",
+        options: [
+          ["被自己理解", "soothe"],
+          ["被身體理解", "release"],
+          ["被未來理解", "refresh"],
+          ["被情緒理解", "unwind"]
+        ]
+      }
+    ];
+
+    const results = {
+      soothe: {
+        scene: {
+          image: "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1400&q=82&sat=-50",
+          kicker: "SOOTHE",
+          caption: "讓時間像光一樣，輕輕落在你身上。"
+        },
+        product: "緩 SOOTHE ESSENTIAL OIL",
+        type: "過度努力的溫柔靈魂",
+        quote: "你不是懶，只是太久沒有停下來。",
+        text: "你習慣把自己放在最後，也習慣在所有人需要你之前，先把答案準備好。你真正缺乏的不是能力，而是一段不用證明自己的時間。緩適合陪你把呼吸放慢，讓生活從緊繃的直線，重新變成柔軟的圓。",
+        need: "你現在最缺乏：休息的允許感",
+        notes: "甜橙、天竺葵、橘子皮、乳香、佛手柑、快樂鼠尾草、伊蘭伊蘭、生薑",
+        ritual: "今晚把燈調暗，暫停所有通知。讓香氣陪你深呼吸三次，對自己說：我可以不用一直很堅強。",
+        guideTitle: "緩的芳療感受",
+        guide: [
+          ["甜橙／橘子皮", "明亮柔和的柑橘氣息，常被用來營造輕盈、愉悅、放鬆的日常氛圍，適合心情緊繃時讓空間變得比較有光。"],
+          ["天竺葵", "帶有花草與微甜綠意的平衡感，常見於情緒調和、女性感香氣與自我照顧儀式中。"],
+          ["乳香", "沉靜、樹脂感、帶一點神聖感，適合冥想、深呼吸或想讓心慢慢落地的時刻。"],
+          ["佛手柑", "清新帶茶感的柑橘調，能讓香氣變得乾淨、明亮，適合需要舒展心情時使用。"],
+          ["快樂鼠尾草", "草本中帶柔軟甜感，常被用於放鬆、安定與舒緩壓力感的香氣設計。"],
+          ["伊蘭伊蘭／生薑", "伊蘭伊蘭帶來柔美花香與被安撫的感覺；生薑則提供一點溫暖支撐，讓放鬆不是癱軟，而是重新被托住。"]
+        ]
+      },
+      release: {
+        scene: {
+          image: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1400&q=82&sat=-50",
+          kicker: "RELEASE",
+          caption: "森林深處，有一種無聲的釋放。"
+        },
+        product: "脈 RELEASE ESSENTIAL OIL",
+        type: "把壓力藏進身體的人",
+        quote: "你承受的，比你以為的更多。",
+        text: "你不一定會說累，但身體會先知道。那些沒被好好消化的壓力，可能住進肩膀、背部、呼吸與睡前的沉重感裡。脈像一段溫熱的森林，陪你把緊握太久的地方慢慢鬆開。",
+        need: "你現在最缺乏：身體的釋放感",
+        notes: "葡萄柚、杜松果、松柏、廣藿香、歐洲赤松、羅文莎葉、冬青、黑胡椒、芫荽、黑雲杉、香根草",
+        ritual: "洗澡後搭配按摩，從肩頸、手臂到小腿慢慢按開。不是為了變好，而是讓身體知道：今天已經結束了。",
+        guideTitle: "脈的芳療感受",
+        guide: [
+          ["葡萄柚", "清爽、明亮、帶有輕盈感的柑橘氣息，適合為厚重疲憊感打開一個出口。"],
+          ["杜松果／松柏／歐洲赤松", "森林系氣味核心，給人清潔、循環、呼吸被打開的感受，適合身體沉重或壓力堆積時使用。"],
+          ["廣藿香／香根草", "低沉穩定的土壤氣息，讓整體香氣更有支撐感，適合需要安定、落地與重新回到身體的人。"],
+          ["羅文莎葉／黑雲杉", "清透木質與綠葉感，常用於創造深呼吸、打開胸口、恢復精神的空氣感。"],
+          ["冬青", "帶有鮮明涼感與按摩聯想，常出現在運動後、肩頸緊繃、身體需要被鬆開的芳療配方中。"],
+          ["黑胡椒／芫荽", "辛香調帶來溫熱與流動感，像是替僵硬的地方點上一點暖意，讓身體慢慢甦醒。"]
+        ]
+      },
+      refresh: {
+        scene: {
+          image: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1400&q=82&sat=-55",
+          kicker: "REFRESH",
+          caption: "霧散之前，路已經開始出現。"
+        },
+        product: "澈 REFRESH ESSENTIAL OIL",
+        type: "正在重新找回方向的旅人",
+        quote: "你不是失去方向，只是需要新的空氣。",
+        text: "你可能不是不努力，只是待在同一種節奏裡太久，連靈感都變得遲鈍。澈像清晨打開窗戶的第一陣風，提醒你：人生可以重新整理，不必一次抵達，但可以重新開始。",
+        need: "你現在最缺乏：重新開始的清澈感",
+        notes: "薄荷葉、醒目薰衣草、甜橙、迷迭香、馬鬱蘭、羅馬洋甘菊",
+        ritual: "適合在工作前、運動前、或覺得腦袋沉沉時使用。把它當成一個重新開機的小訊號。",
+        guideTitle: "澈的芳療感受",
+        guide: [
+          ["薄荷葉", "清涼、穿透、醒腦感鮮明，適合悶住、混沌、需要迅速轉換狀態的時刻。"],
+          ["醒目薰衣草", "比真正薰衣草更明亮俐落，帶有清新草本感，適合在放鬆與提振之間取得平衡。"],
+          ["甜橙", "柔和明亮的柑橘氣息，讓清醒感不會過於冷硬，保留一點溫暖與愉悅。"],
+          ["迷迭香", "清晰、草本、帶有專注感，常被用於需要整理思緒、重新聚焦的香氣設計。"],
+          ["馬鬱蘭", "溫柔草本感，能中和薄荷與迷迭香的銳利，讓清醒變得比較柔軟。"],
+          ["羅馬洋甘菊", "細緻、柔和、安撫感明顯，讓重新開始不是急著衝刺，而是清楚地、溫柔地回到自己。"]
+        ]
+      },
+      unwind: {
+        scene: {
+          image: "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=1400&q=82&sat=-45",
+          kicker: "UNWIND",
+          caption: "夜色不是黑暗，是讓靈魂降噪的布。"
+        },
+        product: "謐 UNWIND ESSENTIAL OIL",
+        type: "夜裡仍醒著的細膩靈魂",
+        quote: "你不是敏感，只是一直沒有真正休息。",
+        text: "你的心很細，白天接住太多訊息，夜晚才開始一一回放。你真正缺乏的不是答案，而是一段不需要回答任何人的時間。謐像把燈調暗，讓思緒慢慢沉下來，也讓你被柔軟地接住。",
+        need: "你現在最缺乏：安靜入夢的安全感",
+        notes: "真正薰衣草、佛手柑、喜瑪拉雅雪松、保加利亞薰衣草、乳香、安息香、苦橙葉",
+        ritual: "睡前 30 分鐘，把手機放遠一點。讓香氣陪你進入一段不必想清楚所有事的夜晚。",
+        guideTitle: "謐的芳療感受",
+        guide: [
+          ["真正薰衣草／保加利亞薰衣草", "經典的夜晚安撫香氣，柔和、乾淨、帶有被照顧的感覺，適合睡前儀式與放鬆情境。"],
+          ["佛手柑", "帶茶感的清新柑橘，使夜晚配方不顯厚重，像把焦慮的邊緣慢慢磨柔。"],
+          ["喜瑪拉雅雪松", "乾燥木質與安定感，像一個穩穩的空間，幫助思緒從漂浮感慢慢落地。"],
+          ["乳香", "沉靜樹脂調，適合深呼吸、冥想與睡前整理心緒，讓夜晚多一點神聖的安靜。"],
+          ["安息香", "香草般的樹脂甜感，溫暖、包覆、像柔軟毯子，讓香氣更有安全感。"],
+          ["苦橙葉", "介於綠葉、柑橘與細緻木質之間，帶來清透又安定的收尾，讓睡前氛圍不沉悶。"]
+        ]
+      }
+    };
+
+    const state = {
+      index: 0,
+      scores: { soothe: 0, release: 0, refresh: 0, unwind: 0 },
+      history: []
+    };
+
+    const app = document.getElementById("app");
+
+    function stage(scene, content) {
+      app.innerHTML = `
+        <section class="stage fade">
+          <aside class="visual">
+            <img class="scene-img" src="${scene.image}" alt="${scene.caption}" loading="eager" />
+            <div class="visual-caption">
+              <div class="caption-kicker">${scene.kicker}</div>
+              <div class="caption-text">${scene.caption}</div>
+            </div>
+          </aside>
+          <section class="content">
+            <div class="inner">${content}</div>
+          </section>
+        </section>
+      `;
+    }
+
+    function renderStart() {
+      state.index = 0;
+      state.scores = { soothe: 0, release: 0, refresh: 0, unwind: 0 };
+      state.history = [];
+
+      stage(startScene, `
+        <div class="brand">TAKE A SNOOZE · SCENT STORY TEST</div>
+        <h1>如果人生是一條路，<br>你現在會怎麼選？</h1>
+        <p class="lead">
+          有時候，我們不是迷路。<br>
+          只是太久沒有停下來，問自己真正需要什麼。<br><br>
+          接下來的 10 個場景，請不用思考太久。選擇最像現在的你，那會帶你找到此刻最需要的香氣。
+        </p>
+        <button class="btn" onclick="renderQuestion()">開始故事</button>
+      `);
+    }
+
+    function renderQuestion() {
+      const item = questions[state.index];
+      const current = state.index + 1;
+      const progress = ((state.index) / questions.length) * 100;
+
+      stage(item.scene, `
+        <div class="progress">
+          <div class="progress-meta">
+            <span>CHAPTER ${String(current).padStart(2, "0")} / ${questions.length}</span>
+            <span>${Math.round(progress)}%</span>
+          </div>
+          <div class="bar"><span style="width:${progress}%"></span></div>
+        </div>
+        <div class="story">${item.story}</div>
+        <h2>${item.q}</h2>
+        <div class="options">
+          ${item.options.map(([text, key], idx) => `
+            <button class="option" onclick="choose('${key}')">
+              <span>${String.fromCharCode(65 + idx)}</span>
+              ${text}
+            </button>
+          `).join("")}
+        </div>
+        <div class="mini-controls">
+          <button class="btn secondary" onclick="goBack()" ${state.index === 0 ? "style='visibility:hidden'" : ""}>上一題</button>
+          <button class="btn secondary" onclick="renderStart()">重新開始</button>
+        </div>
+      `);
+    }
+
+    function choose(key) {
+      state.scores[key] += 1;
+      state.history.push(key);
+      state.index += 1;
+
+      if (state.index >= questions.length) {
+        renderResult();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function goBack() {
+      if (state.index <= 0) return;
+      const last = state.history.pop();
+      if (last) state.scores[last] -= 1;
+      state.index -= 1;
+      renderQuestion();
+    }
+
+    function getTopResult() {
+      const priority = ["soothe", "release", "refresh", "unwind"];
+      return Object.entries(state.scores).sort((a, b) => {
+        if (b[1] === a[1]) return priority.indexOf(a[0]) - priority.indexOf(b[0]);
+        return b[1] - a[1];
+      })[0][0];
+    }
+
+    function renderOilGuide(r) {
+      return `
+        <div class="oil-guide">
+          <strong>${r.guideTitle}</strong>
+          這款香氣不是單一功能，而是由不同植物氣味共同構成的情緒路徑。
+          <div class="oil-list">
+            ${r.guide.map(([name, desc]) => `
+              <div class="oil-item"><b>${name}</b>｜${desc}</div>
+            `).join("")}
+          </div>
+          <div class="disclaimer">
+            芳療感受因個人體質、嗅覺記憶與使用情境而異；以上為香氣特性與芳香照護脈絡說明，非醫療用途或療效宣稱。
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResult() {
+      const key = getTopResult();
+      const r = results[key];
+
+      stage(r.scene, `
+        <div class="brand">YOUR SCENT STORY RESULT</div>
+        <div class="result-badge">${r.product}</div>
+        <h1>${r.type}</h1>
+        <p class="lead">
+          「${r.quote}」<br><br>
+          ${r.text}
+        </p>
+
+        <div class="result-note">
+          <strong>${r.need}</strong>
+          適合香氣：${r.notes}
+        </div>
+
+        <div class="result-note">
+          <strong>給你的香氣儀式</strong>
+          ${r.ritual}
+        </div>
+
+        ${renderOilGuide(r)}
+
+        <div class="actions">
+          <a class="btn" href="${productUrl}" target="_blank" rel="noopener">查看適合我的香氣</a>
+          <button class="btn secondary" onclick="copyShare('${r.product}', '${r.type}', '${r.need}')">複製分享文案</button>
+          <button class="btn secondary" onclick="renderStart()">重新測驗</button>
+        </div>
+      `);
+    }
+
+    async function copyShare(product, type, need) {
+      const text = `我在 Take a Snooze 香氣故事測驗裡，測出來是「${product}｜${type}」。${need}。有些疲憊，不一定說得出口，但氣味知道。`;
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("已複製分享文案。");
+      } catch (e) {
+        prompt("複製這段分享文案：", text);
+      }
+    }
+
+    renderStart();
+  </script>
+</body>
+</html>
